@@ -36,8 +36,9 @@ The grouping into the three series is the regular expression table `CONFIGS` in 
 
 ### 1.2 Rooms, camera positions and cameras
 
-Rooms F1 (fire room), F2 and F3. Only the **F positions** are evaluated: each camera looks from the corridor
-through a glass pane in a core hole of the corridor wall across the room onto the LED strips on the opposite wall.
+Rooms F1 (fire room), F2 and F3. Only the **F positions** are evaluated: each camera stood in the neighbouring flat
+and looks through a glass pane in a core hole of the corridor wall across the room onto the LED strips on the
+opposite wall. The camera positions refer to the camera sensor (§3.3).
 Per room there is a lower (`<room>L`) and an upper (`<room>U`) position. Cameras: C1–C3 (BCL; C1 Canon EOS R50,
 C2/C3 Canon EOS M50, CR3) and J1–J3 (Jülich; J1 Canon EOS 80D, CR2; J2/J3 Canon EOS R7, CR3); models and serial
 numbers per series are in `setup/ledsa_h1_series.csv`. J1–J3 are cameras, not strips. The allocation changes from
@@ -227,6 +228,16 @@ columns `pane_distance_min_m`/`_max_m` (taken from `photo_handover/positionen.cs
 to a flat pane at x = 0 (the length from the camera to x = 0 along
 the lines of sight to the LEDs, recomputed from the corrected LED coordinates: e.g. F1U 0.2412–0.2636 m). LEDSA takes
 one value per camera (the middle of the range) for every line of sight (§8.7).
+
+**Reference point of the camera positions** (author, 2026-11-30): the test-log positions refer to the camera
+sensor, not to the lens front. LEDSA starts every line of sight at `camera_position` (here the sensor) and
+the smoke path `pane_distance` further along it; the lines of sight of the real camera cross at the projection
+centre in the lens, between the sensor and the lens front. Sensor to lens front: M50 0.08 m and R50 0.09 m
+(measured), R7 about 0.105 m and 80D about 0.14 m (catalogue values: flange distance plus lens length, not
+measured). The logged x of F1L (−0.058 m, always the M50) is shorter than its lens, so its lens front lies at
+the pane (sensor at about −0.080 m). The evaluation keeps the test-log values. On the synthetic twin of the
+LEDSA article, a projection centre at the lens front changes the stacked profiles by at most 1.2 %, the
+F1L correction by at most 0.5 %, and a camera-height error of 2 cm by up to 1.9 %.
 
 **LED strips** (`setup/ledsa_h1_led_strips.csv`): x/y per strip from the test log; tops at z = 2.535 m. Bottoms:
 BCL strips 0.055 m (test log); Jülich strips 0.1517 m = 2.535 − 143/60 m, i.e. 144 LEDs at 60 LEDs/m counted down

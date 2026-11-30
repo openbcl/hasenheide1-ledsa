@@ -2,7 +2,8 @@
 
 Evaluation of the camera-based LED extinction measurements (LEDSA, LED Smoke Analysis) of the Hasenheide 1 fire
 tests (December 2025): 14 pool-fire tests with the C7-UVCB heptane mixture in a three-room apartment, rooms F1 (fire room), F2 and F3, each
-seen by up to two cameras through a glass pane in the corridor wall. The evaluation uses LEDSA 0.13.0 and produces vertical
+seen by up to two cameras that stood in the neighbouring flats and looked through a glass pane in a core hole of
+the corridor wall. The evaluation uses LEDSA 0.13.0 and produces vertical
 extinction-coefficient profiles k(z, t) per room and test, compared with the co-located laser extinction meters (LEM)
 and the SICK transmissometers.
 
