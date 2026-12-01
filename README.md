@@ -24,9 +24,10 @@ LEDSA: <https://github.com/FireDynamics/LEDSmokeAnalysis>; method: Arnold et al.
 
 ## Test names
 
-Tests are named `<series>_R<n>` as in the reproduction package, numbered in the order run within the series
+Tests are named `<series>_R<n>`, numbered in the order run within the series
 (`Hep_160_075_R4` = fourth test with the 160 mm pan and 75 g fuel). File and folder names keep the ids of the test
-log (`Hep_160_S3_R1`). [`runs.csv`](runs.csv) maps one to the other.
+log (`Hep_160_S3_R1`), which the reproduction package of the companion article also uses.
+[`runs.csv`](runs.csv) maps one to the other.
 
 | Series | Pan (square side) | Fuel mass | Tests |
 |---|---|---|---|

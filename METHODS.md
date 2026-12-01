@@ -19,8 +19,8 @@ Contents: 1 Scope · 2 Software · 3 Inputs · 4 Processing chain · 5 Post-proc
 ### 1.1 Tests and names
 
 Fourteen pool-fire tests with the C7-UVCB heptane mixture (three series) are evaluated. In running text and tables tests are named
-`<series>_R<n>`, numbered in the order run within the series, as in the reproduction package of the companion
-article. All file and folder names, and the `run` column of every result table, keep the test-log id. The mapping
+`<series>_R<n>`, numbered in the order run within the series. All file and folder names, and the `run` column of
+every result table, keep the test-log id, as does the reproduction package of the companion article. The mapping
 is in the root file `runs.csv` (columns `run, name, series, setup, date, t0_local`); `setup` is the instrument
 configuration (S1–S4) of the test log.
 
