@@ -46,9 +46,9 @@ Aufnahmeintervall 5 s bei den BCL-Kameras.
 
 ## Zeitbasis
 
-Ein Abgleich der Kamerauhren gegen die Messdaten-Zeit ist nicht dokumentiert. Stichproben (Labbook-Ereignisse „Kamera
-aus/ein“ gegen letztes/erstes Bild) ergeben −2,5 bis −14 s; das schließt einen Uhrversatz von einigen Sekunden nicht aus,
-belegt ihn aber auch nicht.
+Alle Kamerauhren wurden am ersten Tag der Versuchskampagne synchronisiert (Auskunft des Versuchsteams, 2026-12-03;
+damals nicht protokolliert); die Drift über die folgenden Tage ist nicht gemessen. Stichproben (Labbook-Ereignisse
+„Kamera aus/ein“ gegen letztes/erstes Bild) ergeben −2,5 bis −14 s; als Einträge von Hand belegen sie keinen Uhrversatz.
 
 ## Ablage: Bereinigung und Fehler in der Quelle
 

@@ -202,9 +202,14 @@ table (§8.1).
   (Hep_160_150, Hep_220_300).
 - LEDSA time: `config.ini` has `start_time` = time zero, `exif_time_infront_real_time = 0` and no time-reference
   image (`time_ref_img_* = None`). LEDSA's `Experiment_Time` is therefore EXIF time minus time zero.
-- **No camera clock offset is applied.** A synchronisation of the camera clocks is not documented.
-  `photo_handover/README.md` reports spot checks of camera on/off events against first/last images that differ by
-  2.5–14 s, with no reliable offset following from them.
+- **No camera clock offset is applied.** All camera clocks were synchronised on the first day of the test campaign
+  (statement of the test team, 2026-12-03; not recorded at the time). Their drift over the following days was not
+  measured. The test events (ignition, opening of the windows, …) were entered on call into the data logger, which
+  also records the LEM, so they share its time base. Spot checks of camera on/off entries against first/last images
+  differ by 2.5–14 s (`photo_handover/README.md`); being manual entries, they give no reliable offset. In the raw
+  images, the opening of the F1 window appears in the upper F1 camera between about 10 s before and 4 s after its
+  entry (the same person opened the F3 and then the F1 window, the entries were made on call), consistent with no
+  offset; ignition is not visible in the images.
 - Stacked inversions take their time axis from the first camera in `config_stacked.ini`, which is always the lower
   camera, reduced to the times at which the other camera has an image within `time_sync_tolerance = 3` s
   (`_intersect_time_axes` in LEDSA's `StackedExtinctionCoefficients.py`); the other camera contributes that nearest
@@ -1080,8 +1085,9 @@ the chain rewrites them (§8.9). Points to watch:
    end ("Juelich z_bottom = z_top - 143/60 m …") that the script does not write; the data rows have the same content
    as the script output (the committed file has LF line endings, a re-run on Windows writes CRLF). The header of `setup/ledsa_h1_series.csv` says "13 Hep-Laeufe" (a fixed string in
    `ledsa_h1_setup.py`), but the table covers 14 tests.
-3. **Camera clocks are not synchronised** (§3.2). LEDSA and LEM share the same nominal zero, but each camera's
-   EXIF clock may be offset by an unknown amount.
+3. **Camera clocks** were synchronised on the first day of the test campaign, but their drift over the following
+   days was not measured (§3.2). LEDSA and LEM share the same nominal zero; a residual offset of a few seconds per
+   camera cannot be excluded from the images.
 4. **Nulling** uses the median of unmasked raw values in −5…+10 s instead of the value at t = 0 (§5 step 3). In 38
    layer series (37 of them in Hep_160_075_R3 F2) only 2 raw values are in the window, so the baseline is their mean.
 5. **Profile points vs. stage 4:** profile LEM/SICK points are nearest samples, LEDSA profile values are ±10 s means.

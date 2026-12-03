@@ -75,9 +75,10 @@ Woche 2 L2/L3 (Belege in `HERLEITUNG.md`).
   wie in den Messdaten und im LEDSA-Paper. Die genaue Zündung (DEWESoft-Ereignis, ms, identisch mit dem Labbook-Ablauf)
   liegt 0,1–2,8 s später (Spalte `zuendung_genau`). `beginn_s`/`ende_s` = erstes/letztes Bild relativ zu `zuendung`,
   aus der EXIF-Zeit.
-- Die EXIF-Zeit ist Ortszeit. Ein Abgleich der Kamerauhren ist für Hasenheide 1 **nicht dokumentiert**; Stichproben
-  (Labbook-Ereignisse „Kamera aus/ein“ gegen letztes/erstes Bild) weichen um 2,5–14 s ab, ein belastbarer Uhrversatz
-  folgt daraus nicht.
+- Die EXIF-Zeit ist Ortszeit. Alle Kamerauhren wurden am ersten Tag der Versuchskampagne synchronisiert (Auskunft des
+  Versuchsteams, 2026-12-03; damals nicht protokolliert); die Drift über die folgenden Tage ist nicht gemessen.
+  Stichproben (Labbook-Ereignisse „Kamera aus/ein“ gegen letztes/erstes Bild) weichen um 2,5–14 s ab; als Einträge von
+  Hand ergeben sie keinen belastbaren Uhrversatz.
 - Bilder immer nach EXIF-Zeit ordnen, nicht nach Dateinamen (Zählerüberläufe).
 
 ## Hinweise für die LEDSA-Auswertung
@@ -94,7 +95,7 @@ Woche 2 L2/L3 (Belege in `HERLEITUNG.md`).
 - **LED-Streifen:** senkrecht, Enden laut Labbook z = 0,055 m (BCL) bzw. 0,1 m (Jülich) bis 2,535 m (`led_streifen.csv`).
   Für `led_array_edge_coordinates` die jeweils im Bild sichtbaren End-LEDs verwenden; sind Streifenenden verdeckt,
   liegen diese innerhalb der Streifenenden. Farbe → Kanal: rot 0, grün 1, blau 2.
-- **Zeit:** `start_time` = Spalte `zuendung`; `exif_time_infront_real_time` = 0 (Uhrversatz unbekannt, s. o.);
+- **Zeit:** `start_time` = Spalte `zuendung`; `exif_time_infront_real_time` = 0 (Uhren synchronisiert, s. o.);
   `time_ref_img_*` leer lassen (sonst rechnet LEDSA 0.13 einen Versatz aus Referenzbild und -zeit).
 - **Ausschlüsse:** Lücken und Ausfälle stehen je Serie in `luecken_ueber_30s` und `bemerkung`. Die Bildinhalte
   (verdeckte LEDs, Personen im Bild) sind für diese Übersicht nicht geprüft.
@@ -124,7 +125,7 @@ Woche 2 L2/L3 (Belege in `HERLEITUNG.md`).
   S2_R2/R3 mit Labbook-x (F2U −0,26, F3U −0,243; F1U mit x/y = −0,058/2,06 von F1L und z von F1U), in S4 beide x = 0.
   Maßgeblich für diese Weitergabe ist das Labbook (`positionen.csv`).
 - In der Paper-Auswertung ist F2U bei Hep_160_S4_R2 um +11 s verschoben, damit beide Kameras gleichzeitig beginnen; laut
-  EXIF startet C1 (F2U) 11 s vor C2 (F2L). Ein Uhrversatz ist nicht belegt (s. Zeit).
+  EXIF startet C1 (F2U) 11 s vor C2 (F2L). Ein Uhrversatz ist nicht belegt; die Uhren wurden synchronisiert (s. Zeit).
 
 ## Veröffentlichungen
 
