@@ -688,9 +688,14 @@ not used in the profiles.
 
 ### 4.7 Main source per room and channel
 
-`ledsa_h1_config.channel_source(run, room, channel)`: if both cameras of the room are free (not excluded, channel not
-saturated), the stack; if one is free, the single-camera inversion of that camera; if none, the channel is dropped.
-Rooms with one camera use that camera. Result (column `cams` of `inventory/ledsa_h1_profiles.csv`; "+" = stack,
+`ledsa_h1_config.channel_source(run, room, channel)`: if both cameras of the room are free in the channel (not
+excluded, channel not saturated), the stack. A room with two cameras in which at least one channel is free in both
+uses only its stacked channels: a channel saturated in one of the two cameras is dropped, not taken from the other
+camera alone (fixed 2026-12-03; before, such a channel came from the single camera and the room was "mixed by
+channel"; on the synthetic twin the stack of two strips is more accurate than two stacked strips plus a single-camera
+strip, median NRMSE 5.8 % against 6.5 %, and in all nine series × room cases). If no channel is free in both cameras,
+each channel comes from the camera that is free in it; if none is, the channel is dropped. Rooms with one camera use
+that camera. Result (column `cams` of `inventory/ledsa_h1_profiles.csv`; "+" = stack,
 lower camera first):
 
 | Test | F1 ch 0 / 1 / 2 | F2 ch 0 / 1 / 2 | F3 ch 0 / 1 / 2 |
@@ -701,14 +706,14 @@ lower camera first):
 | Hep_160_150_R1, R2 | J3 (all) | C1+J2 (all) | J1 (all) |
 | Hep_160_150_R3 | J3 (all) | C1 (all) | J1 (all) |
 | Hep_160_075_R1 | J3 (all) | J2 (all) | J1 (all) |
-| Hep_160_075_R2 | C2 / C2 / – | C1+J2 / C1+J2 / C1 | C3+J1 / C3+J1 / C3 |
-| Hep_160_075_R3 | – (no source) | C1+J2 (all) | C3+J1 / C3+J1 / C3 |
+| Hep_160_075_R2 | C2 / C2 / – | C1+J2 / C1+J2 / – | C3+J1 / C3+J1 / – |
+| Hep_160_075_R3 | – (no source) | C1+J2 (all) | C3+J1 / C3+J1 / – |
 | Hep_160_075_R4 | – | C1 (all) | C3 (all) |
 | Hep_160_075_R5 | C2 / C2 / – | C1 (all) | C3 (all) |
 | Hep_160_075_R6, R7 | – | C2+C1 (all) | – |
 
-36 test × room combinations have a source (103 room × channel series). The stack is the main source in at least
-one channel in 16 rooms.
+36 test × room combinations have a source (100 room × channel series). The stack is the main source in 16 rooms
+(in all their channels); no room mixes stack and single camera.
 
 ---
 
@@ -759,9 +764,9 @@ if 800 + 10 s is not before ventilation. LEM/SICK values in `inventory/ledsa_h1_
 **Profile figure** (`ledsa_h1_profiles.py plot` → `plots/ledsa_h1_profiles_<series>.pdf/.png`): one grid per series,
 rows = rooms F1–F3, columns = 200/400/600/800 s. One line per test: the mean over the channels available in the CSV,
 grouped by layer index; where channels were dropped (§4.5, §4.7) a line averages fewer than three channels. Colour =
-test number; line style solid = stack in all channels, dashed = single camera in all channels, dash-dotted = mixed by
-channel (stack in some channels, single camera in others). The k axis starts at 0 and its range differs between the
-series. `inventory/ledsa_h1_profiles.csv` has no NaN (0 of 10 300 rows), so the lines have no gaps; 149 of the 3600
+test number; line style solid = stack, dashed = single camera (a room mixed by channel, drawn dash-dotted, no longer occurs
+since 2026-12-03, §4.7). The k axis starts at 0 and its range differs between the
+series. `inventory/ledsa_h1_profiles.csv` has no NaN (0 of 10 000 rows), so the lines have no gaps; 155 of the 3600
 plotted channel means are ≤ 0 (down to −0.004 1/m) and lie on the axis at k = 0, which can look like a line ending
 there.
 LEM (filled diamond) and SICK (open square; column `Extinction SICK_<room>_<height> IR (1/m)_corr`, documented in the
@@ -772,7 +777,7 @@ that room.
 **Stage-4 comparison with the LEM** (`ledsa_h1_stage4.py lem` → `inventory/ledsa_h1_stage4_lem.csv`). For every
 room with LEM data, every LEM height and every source:
 
-- Sources (`kind`): `main` (main source per channel, §4.7), `stack` (if both cameras exist; only channels free in
+- Sources (`kind`): `main` (main source per room and channel, §4.7), `stack` (if both cameras exist; only channels free in
   both), `lower`/`upper` (each single-camera inversion; only its free channels), `variant` (`mitC1`). Each source
   uses its own mask rows.
 - Layer: the layer whose centre (as written in the k file header) is closest to the LEM height (`z_layer`). Per
@@ -811,7 +816,7 @@ evaluation and `prior0100 …` / `0.10.0 sum (prior0100)` the earlier 0.10.0 sta
 
 | File | Produced by | Content |
 |---|---|---|
-| `ledsa_h1_profiles.csv` | `ledsa_h1_profiles.py csv` | profiles: `config` (series), `run, room, source` (`stacked_<room>` or camera), `cams`, `channel` (0–2), `t_s` (200/400/600/800), `layer` (0–24), `z_m` (layer centre), `k` (±10 s mean, §5). 10 300 rows. `z_m` is taken from the k-file header, so it is rounded to 0.01 m for single-camera sources (0.05, 0.15, …) and not for stacks (0.0507, 0.1521, …); join or group by `layer` (as for the k files, §6.3). |
+| `ledsa_h1_profiles.csv` | `ledsa_h1_profiles.py csv` | profiles: `config` (series), `run, room, source` (`stacked_<room>` or camera), `cams`, `channel` (0–2), `t_s` (200/400/600/800), `layer` (0–24), `z_m` (layer centre), `k` (±10 s mean, §5). 10 000 rows. `z_m` is taken from the k-file header, so it is rounded to 0.01 m for single-camera sources (0.05, 0.15, …) and not for stacks (0.0507, 0.1521, …); join or group by `layer` (as for the k files, §6.3). |
 | `ledsa_h1_profiles_points.csv` | same | LEM and SICK nearest sample: `config, run, room, instrument, z_m, t_s, t_sample_s, k` (252 rows) |
 | `ledsa_h1_stage4_lem.csv` | `ledsa_h1_stage4.py lem` | LEM comparison (§5): `config, run, room, z_lem, z_layer, source, kind, channel, lem_peak, lem_t_peak, lem_plateau, peak, t_peak, plateau, peak_ratio, plateau_ratio, mard, n_mard_s, vent_s, channels`. `z_layer` is the header centre rounded to 3 decimals, so the same layer appears as e.g. 2.28 (single camera) and 2.281 (stack); for `channel = mean` it is the centre of the first channel's source. The table has no `layer` column: match by `z_lem`, or recover the layer as round((`z_layer` − 0.0507)/0.1014). |
 | `ledsa_h1_saturation.csv` | `ledsa_h1_stage4.py sat` | per series × channel: `n_led, max_value, median_max, sat_frac_pct` (168 rows) |

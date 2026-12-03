@@ -11,8 +11,8 @@ _extract_profile, _draw_vertical_profile), ueber ledsa_h1_stage0.py (paper_serie
   - Profilzeiten 200, 400, 600, 800 s; LEDSA je Lauf als Mittel ueber +-10 s (CSV je Kanal); LEM/SICK (SICK: Spalte
     _corr) naechster Messwert, ohne Mittelung.
   - Figur (Abweichung vom Paper, festgelegt 2026-11-24): statt Mittel +- Standardabweichung ueber die Laeufe je
-    Lauf eine Linie (Mittel der verfuegbaren Kanaele, bis zu drei), Stapel durchgezogen, Einzelkamera gestrichelt, je Kanal gemischt
-    strichpunktiert; LEM/SICK je Lauf.
+    Lauf eine Linie (Mittel der verfuegbaren Kanaele, bis zu drei), Stapel durchgezogen, Einzelkamera gestrichelt (seit
+    2026-12-03 keine je Kanal gemischte Quelle mehr, ledsa_h1_config.channel_source); LEM/SICK je Lauf.
 Jede Profilzeit muss vor der Lueftung des Laufs liegen (setup/ledsa_h1_runs.csv), sonst Abbruch.
 Fehlende Eingaben brechen ab.
 
@@ -102,7 +102,9 @@ def build_csv():
             for a in range(3):
                 src = channel_source(run, room, a, sat)
                 if src is None:
-                    sat_log.append(f"{run} {room} Kanal {a}: alle Kameras gesaettigt -> entfaellt")
+                    sat_log.append(f"{run} {room} Kanal {a}: entfaellt ("
+                                   + ("alle Kameras gesaettigt" if all((run, c, a) in sat for c in rr[room]) else
+                                      "eine Kamera gesaettigt, Raum mit Stapel: nur gestapelte Kanaele") + ")")
                     continue
                 base, quelle, cams = src
                 if "+" not in cams and len(rr[room]) == 2:
@@ -159,8 +161,8 @@ def build_csv():
 def plot():
     """Je Konfiguration Raster Raum x Profilzeit; je Lauf eine Linie (Mittel der verfuegbaren Kanaele, bis zu drei,
     alle Widmann-korrigiert),
-    Farbe = Lauf, durchgezogen = Stapel (zwei Kameras), gestrichelt = Einzelkamera, strichpunktiert = je Kanal
-    gemischt; LEM (Raute) und SICK (Quadrat) je
+    Farbe = Lauf, durchgezogen = Stapel (zwei Kameras), gestrichelt = Einzelkamera (strichpunktiert = je Kanal
+    gemischt, kommt seit 2026-12-03 nicht mehr vor); LEM (Raute) und SICK (Quadrat) je
     Lauf in dessen Farbe. Stil: fireplot (fire-preprint-template, Ordner fireplot/), Laufnamen <Serie>_R<n> aus
     runs.csv (Konvention des Repro-Pakets hasenheide1-reproduction).
 
@@ -169,7 +171,7 @@ def plot():
     #   tests with a LEDSA result in that room. Each line is the mean over the colour channels used for that room (up
     #   to three, main source per channel), averaged over +-10 s, Widmann-corrected to 638 nm (LEM wavelength);
     #   the k axis starts at 0, so line values <= 0 (down to -0.004 1/m) lie on the axis. Solid: inversion of
-    #   both cameras of the room, dashed: one camera, dash-dotted: stack in some channels, single camera in others. Markers: LEM (filled diamond) and SICK (open square, Widmann-corrected)
+    #   both cameras of the room, dashed: one camera. Markers: LEM (filled diamond) and SICK (open square, Widmann-corrected)
     #   at their heights, nearest sample without averaging, same colour as the test; drawn only for tests with a LEDSA
     #   result in that room (n) and where the instrument recorded data. The k axis range differs between the series.
     """

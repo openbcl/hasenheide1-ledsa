@@ -103,8 +103,12 @@ if VARIANT and VARIANT not in VARIANT_INCLUDE:
 # Saettigung (festgelegt 2026-11-24): ein Kanal einer Serie ist ausgeschlossen, wenn in seinen Referenzbildern
 # mehr als SAT_MAX_PCT % der LEDs gesaettigt sind (max_col_value >= 0,98 x 16383; inventory/ledsa_h1_saturation.csv aus
 # ledsa_h1_stage4.py sat). Gesaettigte Referenz -> I_ref zu klein -> k zu klein (Stufe 4: J3 F1 Plateau/LEM gruen/blau
-# 0,54-0,59 gegen rot 0,77-0,85). Je Raum und Kanal: beide Kameras frei -> Stapel; eine gesaettigt -> Einzelinversion
-# der anderen (= Stapel aus dieser einen Kamera); keine frei -> Kanal entfaellt.
+# 0,54-0,59 gegen rot 0,77-0,85). Hauptquelle je Raum (festgelegt 2026-12-03, vorher je Kanal): hat ein Raum zwei
+# Kameras und ist mindestens ein Kanal in beiden frei, nimmt die Hauptquelle nur die gestapelten Kanaele; ein Kanal,
+# in dem eine der beiden Kameras gesaettigt ist, entfaellt (vorher: Einzelinversion der anderen Kamera, Quelle
+# "gemischt"). Grund: im Zwilling ist der reine Stapel genauer als die Mischung (explorativer Vergleich 2026-12-03:
+# NRMSE-Median 5,8 % gegen 6,5 %, die Mischung schlechter in allen 9 Faellen). Raeume mit einer nutzbaren Kamera:
+# Einzelinversion je freiem Kanal.
 SAT_MAX_PCT = 5.0
 
 
@@ -117,12 +121,16 @@ def saturated():
 
 
 def channel_source(run, room, ch, sat=None):
-    """Hauptquelle eines Raums fuer Kanal ch: (Ordner, Maskenquelle, Kameras) oder None (alle Kameras gesaettigt)."""
+    """Hauptquelle eines Raums fuer Kanal ch: (Ordner, Maskenquelle, Kameras) oder None (Kanal entfaellt).
+    Zwei Kameras und mindestens ein in beiden freier Kanal -> nur gestapelte Kanaele (ein in einer Kamera gesaettigter
+    Kanal entfaellt); sonst die eine freie Kamera je Kanal; keine frei -> None."""
     sat = saturated() if sat is None else sat
     cams = rooms(run)[room]
     ok = [c for c in cams if (run, c, ch) not in sat]
     if len(ok) == 2:
         return RUNS / run / stacked_name(room), stacked_name(room), "+".join(cams)
+    if len(cams) == 2 and any(all((run, c, a) not in sat for c in cams) for a in range(3)):
+        return None
     if len(ok) == 1:
         return workdir(run, ok[0]), ok[0], ok[0]
     return None

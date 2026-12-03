@@ -89,7 +89,8 @@ photo_handover/              description of the LEDSA raw images as handed over 
 
 **Not every k file in `runs/` belongs to the evaluation.** The result of a room and channel comes from its
 main source (METHODS.md section 4.7; column `cams` of `inventory/ledsa_h1_profiles.csv`); channels with more than
-5 % saturated LEDs (`inventory/ledsa_h1_saturation.csv`) are dropped; so J3 of Hep_160_075_R2 and R3
+5 % saturated LEDs (`inventory/ledsa_h1_saturation.csv`) are dropped, and in a room with a usable stack a channel
+saturated in one of its two cameras is dropped as a whole rather than taken from the other camera; so J3 of Hep_160_075_R2 and R3
 (`runs/Hep_160_S2_R2/F1U_J3/`, `runs/Hep_160_S2_R3/F1U_J3/`) contributes no channel. Kept but not used: C3 of Hep_220_300_R3
 (`runs/Hep_220_S1_R3/F2L_C3/`) and its stack `stacked_F2/`, C1 of Hep_160_075_R1 (`runs/Hep_160_S2_R1/F2L_C1/`, used
 only in the side variant `stacked_F2_mitC1/`), the only stack that is main source in no channel
