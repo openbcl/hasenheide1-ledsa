@@ -4,7 +4,7 @@ r"""Stufe 0 der H1-LEDSA-Auswertung (METHODS.md section 4.1): Vergleiche nach Pa
 Nachbearbeitung wie das Paper (Skript plot_ledsa_profiles.py des nicht oeffentlichen Paper-Repositoriums, load_stacked_ledsa):
 Nullung auf den Wert bei t = 0 (1-s-Raster t = T_START..T_END), Widmann-Faktor (638 / lambda)^-1.0088 mit
 lambda 628 / 521 / 468 nm je Kanal, Ausreisserfilter (Hampel auf den Bildwerten, Fenster +-25 s, k = 3), dann
-Interpolation auf das 1-s-Raster; Mittel ueber die drei Arrays (Array i im Kanal i). Hoehe -> Schicht mit naechster
+Interpolation auf das 1-s-Raster (to_grid: Bildgruppen je Sekunde gemittelt); Mittel ueber die drei Arrays (Array i im Kanal i). Hoehe -> Schicht mit naechster
 Mitte. Gesperrte Schichten (Maske SNR 3, Anteil > 0,5; ledsa_h1_mask.py) vor der Nachbearbeitung NaN, fuer beide
 Groessen gleich.
 LEM und LEDSA fuer Spitze/Plateau gleich gefiltert (Hampel-Filter wie oben auf den eigenen Messwerten, dann
@@ -12,7 +12,9 @@ gleitendes +-10-s-Mittel).
 Bis 2026-11-27 stand hier ein "Sigma-Clip" mit Schwelle 0,5 sigma (laufende Standardabweichung), der rund die Haelfte
 der Werte durch den laufenden Median ersetzte und damit als 51-s-Medianglaetter wirkte; ersetzt durch den Hampel-Filter
 (Entscheidung des Autors, LEDSA-Paper, METHODS.md section 5). Bis 2026-12-04 lief der Hampel-Filter auf dem
-1-s-Raster (51 Werte) mit einer MAD-Variante; seither auf den Messwerten in Lehrbuchform (hampel).
+1-s-Raster (51 Werte) mit einer MAD-Variante; seither auf den Messwerten in Lehrbuchform (hampel). Bis
+2026-12-04 ging ein Bild einer Bildgruppe (< 1 s Abstand), das fuer keinen Rasterpunkt Nachbar war, nicht ins Raster ein;
+seither werden die Werte je Sekunde gemittelt (to_grid).
 Plateau = [Lueftung - 300 s, Lueftung - 20 s] je Lauf (setup/ledsa_h1_runs.csv, gemessene Lueftung).
 
   test1 <Lauf> <Raum>  neuer Stapel (farbg, sum) gegen die frueheren 0.10.0-Stapel (stacked_results/, sum_col_val) und LEM
@@ -91,13 +93,36 @@ def grid():
     return np.arange(T_START, T_END + 1, dtype=float)
 
 
+def to_grid(t, v):
+    """Messwerte (Zeiten t streng steigend) auf das 1-s-Raster grid(): Werte, deren naechste ganze Sekunde gleich ist
+    (n - 0,5 <= t < n + 0,5), werden gemittelt und auf ihre mittlere Zeit gesetzt (nur endliche Werte; ohne endlichen
+    Wert NaN auf der mittleren Zeit aller), dann linear interpoliert (np.interp; ausserhalb NaN; ein NaN-Wert macht
+    die Nachbarintervalle NaN). Grund: einige Juelich-Kameras nahmen Bildgruppen mit < 1 s Abstand auf (bis zu 4
+    Bilder je Sekunde); ohne die Mittelung ginge ein Bild, das fuer keinen Rasterpunkt Nachbar ist, gar nicht ein
+    (bis 2026-12-04). So geht jedes Bild ein (ausser in der ersten und letzten Sekunde einer Reihe): je
+    Sekundenintervall liegen hoechstens zwei Mittelwerte, und jeder ist Nachbar eines Rasterpunkts. Bei hoechstens einem Wert je Sekunde (BCL-Kameras, LEM, FDS) identisch mit np.interp."""
+    t, v = np.asarray(t, dtype=float), np.asarray(v, dtype=float)
+    if t.shape != v.shape or (t.size > 1 and (np.diff(t) <= 0).any()):
+        raise SystemExit("[--] to_grid: t nicht streng steigend oder Laenge ungleich v")
+    b = np.floor(t + 0.5)
+    if t.size < 2 or (np.diff(b) > 0).all():
+        return np.interp(grid(), t, v, left=np.nan, right=np.nan)
+    tb, vb = [], []
+    for g in np.split(np.arange(t.size), np.flatnonzero(np.diff(b)) + 1):
+        f = np.isfinite(v[g])
+        tb.append(t[g][f].mean() if f.any() else t[g].mean())
+        vb.append(v[g][f].mean() if f.any() else np.nan)
+    return np.interp(grid(), np.array(tb), np.array(vb), left=np.nan, right=np.nan)
+
+
 def paper_series(t, k, ch):
     tg = grid()
-    v = np.interp(tg, t, k, left=np.nan, right=np.nan)          # nur fuer die Nullung (Wert bei t = 0)
+    v = to_grid(t, k)                                           # nur fuer die Nullung (Wert bei t = 0)
     i0 = int(np.argmin(np.abs(tg)))
     base = v[i0] if np.isfinite(v[i0]) else np.nanmean(v[:10])
-    # Hampel-Filter auf den Bildwerten, dann 1-s-Raster; NaN (gesperrt) bleibt in den Nachbarintervallen NaN
-    return np.interp(tg, t, hampel(t, (k - base) * widmann(ch)), left=np.nan, right=np.nan)
+    # Hampel-Filter auf den Bildwerten, dann 1-s-Raster (to_grid: Bildgruppen je Sekunde gemittelt); NaN (gesperrt)
+    # bleibt in den Nachbarintervallen NaN
+    return to_grid(t, hampel(t, (k - base) * widmann(ch)))
 
 
 def smooth(v):
@@ -170,7 +195,7 @@ def lem(run, room):
             if float(m.group(1)) in out:
                 raise SystemExit(f"[--] {run} {room}: zwei LEM auf {m.group(1)} m")
             tl = d["Time (s)"].to_numpy(float)              # Hampel-Filter auf den 1-Hz-Messwerten, dann 1-s-Raster
-            out[float(m.group(1))] = np.interp(grid(), tl, hampel(tl, d[c].to_numpy(float)), left=np.nan, right=np.nan)
+            out[float(m.group(1))] = to_grid(tl, hampel(tl, d[c].to_numpy(float)))
     return out
 
 

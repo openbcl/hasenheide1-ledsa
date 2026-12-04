@@ -477,10 +477,10 @@ effect is not estimated.
 
 | Quantity (mean of channels 0–2) | Fixed positions (main evaluation) | Tracked |
 |---|---|---|
-| Profile, median over layers of \|Δk\| at 200–1100 s | – | 0.0009–0.0029 1/m (0.9–1.2 %) |
+| Profile, median over layers of \|Δk\| at 200–1100 s | – | 0.0009–0.0029 1/m (0.8–1.2 %) |
 | Profile, largest \|Δk\| (bottom layer, z = 0.05 m, from 400 s) | – | up to 0.027 1/m (6–12 %) |
-| LEM at 2.3 m (layer 22, centre 2.28 m): peak / ratio to LEM | 0.6438 / 0.9402 | 0.6426 / 0.9385 |
-| LEM at 2.3 m (layer 22, centre 2.28 m): plateau / ratio to LEM | 0.2442 / 0.8575 | 0.2410 / 0.8461 |
+| LEM at 2.3 m (layer 22, centre 2.28 m): peak / ratio to LEM | 0.6436 / 0.9401 | 0.6425 / 0.9383 |
+| LEM at 2.3 m (layer 22, centre 2.28 m): plateau / ratio to LEM | 0.2442 / 0.8576 | 0.2410 / 0.8461 |
 
 The other untracked series were not tested; Hep_160_150_R2 J3 has the most survey images > 1 px among the
 untracked J3 series of the fine survey (7; Hep_220_300_R2 J3 has the largest single value, 8.1 px). The main
@@ -720,7 +720,7 @@ lower camera first):
 
 ## 5. Post-processing to the reported quantities
 
-All of this is in `ledsa_h1_stage0.py` (`grid`, `widmann`, `LAM`, `load_k`, `hampel`, `smooth`, `metrics`,
+All of this is in `ledsa_h1_stage0.py` (`grid`, `to_grid`, `widmann`, `LAM`, `load_k`, `hampel`, `smooth`, `metrics`,
 `apply_mask`, `mask_for`, `lem`, `vent`), `ledsa_h1_profiles.py` (`paper_series`, `window_mean`),
 `ledsa_h1_config.py` (`channel_source`: main source per room and channel) and `ledsa_h1_stage4.py` (`sources`:
 list of sources per room; mard). Only the main quantity `farbg_sum_col_val` of channel *a* /
@@ -765,8 +765,25 @@ array *a* is used. Steps for one layer series k(t) of one source and channel:
    comparison of variants (no filter, Hampel filter with ±10 s and ±5 s means). After both changes, all outputs of
    this repository that depend on the step were regenerated except the comparisons with earlier evaluations
    (§6.4), whose inputs are not in the repository, and the stage-0 test tables (§4.1).
-5. **1-s grid:** linear interpolation of the filtered values onto t = −30 … 1700 s in 1 s steps (`np.interp`; NaN
-   outside the series; a NaN value makes the adjacent intervals NaN).
+5. **1-s grid** (`to_grid`): values whose nearest whole second is the same (n − 0.5 ≤ t < n + 0.5) are averaged
+   and placed at their mean time (finite values only; NaN at the mean time if none is finite); then linear
+   interpolation onto t = −30 … 1700 s in 1 s steps (`np.interp`; NaN outside the series; a NaN value makes the
+   adjacent intervals NaN). With at most one value per second (all BCL series, the LEM, FDS) this is plain
+   interpolation. Some Jülich cameras on 2025-12-09/10 took groups of up to four images within one second, a few
+   seconds apart (e.g. Hep_220_300_R4 J1: 361.00, 361.33, 361.65, 361.97 s; the LEDSA image times agree with the
+   EXIF `SubSec` values of all 29 550 images in the `image_infos.csv` of the Jülich runs); 17 camera series have intervals below 1 s (not counting
+   the nine thinned series of 2025-12-08, §3.1).
+   With the averaging every image enters the grid (except within the first and last second of a series): an
+   interval (n, n + 1) holds at most two averaged values, each next to a grid point.
+   *Change of 2026-12-04:* until then the filtered values were interpolated directly. An image that was the
+   neighbour of no grid point (the middle images of a group within one second) did not enter the grid, the
+   filtered series or any reported value; in the 48 stage-4 cases (§5, main source, image times between ignition
+   and ventilation) this concerned 9 % of the images in Hep_220_300_R4 F3, 6 % in Hep_160_150_R2 F3, 2 % in
+   Hep_160_150_R2 F1 and none in the other 45. Effect of the change: 627 of the 10 000 profile values change (tests
+   Hep_160_150_R1–R3, Hep_160_075_R1, Hep_220_300_R4; |Δk| median 0.0002 1/m, at most 0.0067 1/m); in the stage-4
+   comparison (`main`, mean of channels, 48 cases, values as written to 4 decimals) three peak ratios change (by at
+   most 0.28 %, Hep_160_075_R1 F1), two plateau ratios (0.01 %) and two mard values (0.15 %); the medians stay
+   0.9549 (peak), 0.9286 (plateau) and 0.1274 (mard). The long-axis outputs (§9) do not change.
 
 The **LEM** series is filtered the same way on its own samples (one per second, at whole seconds; window ±25 s,
 i.e. 51 samples) and then put on the same grid, which for these samples changes nothing (no nulling, no Widmann
@@ -783,8 +800,9 @@ rows = rooms F1–F3, columns = 200/400/600/800 s. One line per test: the mean o
 grouped by layer index; where channels were dropped (§4.5, §4.7) a line averages fewer than three channels. Colour =
 test number; line style solid = stack, dashed = single camera (a room mixed by channel, drawn dash-dotted, no longer occurs
 since 2026-12-03, §4.7). The k axis starts at 0 and its range differs between the
-series. `inventory/ledsa_h1_profiles.csv` has no NaN (0 of 10 000 rows), so the lines have no gaps; 155 of the 3600
-plotted channel means are ≤ 0 (down to −0.004 1/m) and lie on the axis at k = 0, which can look like a line ending
+series. `inventory/ledsa_h1_profiles.csv` has no NaN (0 of 10 000 rows), so the lines have no gaps; 192 of the 3600
+plotted channel means are ≤ 0 (down to −0.005 1/m; counted 2026-12-04, before and after the change of §5 step 5;
+the 155 and −0.004 given here before were out of date) and lie on the axis at k = 0, which can look like a line ending
 there.
 LEM (filled diamond) and SICK (open square; column `Extinction SICK_<room>_<height> IR (1/m)_corr`, documented in the
 README of the measurement data (H1 test-data repository) as "Corrected by Widmann-Correlation") at their heights in the colour of the test, as nearest sample without averaging, only for tests with a LEDSA

@@ -8,7 +8,7 @@ _extract_profile, _draw_vertical_profile), ueber ledsa_h1_stage0.py (paper_serie
   - gesperrte (t, Schicht) der Maske (ledsa_h1_mask.py, SNR 3) vor der Nachbearbeitung NaN;
   - Nullung robust: Median der freien Rohwerte in [-5, +10] s statt Wert bei t = 0 (Abweichung vom Paper,
     Begruendung in paper_series), Widmann-Faktor (638/lambda)^-1.0088 (628/521/468 nm), Hampel-Filter auf den
-    Bildwerten (+-25 s, k = 3; ledsa_h1_stage0.hampel), dann 1-s-Raster;
+    Bildwerten (+-25 s, k = 3; ledsa_h1_stage0.hampel), dann 1-s-Raster (Werte je Sekunde gemittelt, to_grid);
   - Profilzeiten 200, 400, 600, 800 s; LEDSA je Lauf als Mittel ueber +-10 s (CSV je Kanal); LEM/SICK (SICK: Spalte
     _corr) naechster Messwert, ohne Mittelung.
   - Figur (Abweichung vom Paper, festgelegt 2026-11-24): statt Mittel +- Standardabweichung ueber die Laeufe je
@@ -65,7 +65,7 @@ def paper_series(t, k, ch, tag, win=BASE_WIN_S):
     der Strahlen ungueltig; die Maske sperrt dort nur einzelne Schichten) -> Paper-Nullung verschiebt die ganze Reihe.
     Jede Reihe mit |Paper - robust| > 0,01 1/m oder gesperrtem t = 0 wird protokolliert; Zahlen je Lauf im Log."""
     tg = s0.grid()
-    v = np.interp(tg, t, k, left=np.nan, right=np.nan)
+    v = s0.to_grid(t, k)
     w = (t >= win[0]) & (t <= win[1]) & np.isfinite(k)
     if w.sum() < 2:
         raise SystemExit(f"[--] {tag}: < 2 freie Rohwerte in {win} s fuer die Nullung")
@@ -74,9 +74,9 @@ def paper_series(t, k, ch, tag, win=BASE_WIN_S):
     if win == BASE_WIN_S and (not np.isfinite(v0) or abs(v0 - base) > 0.01 or w.sum() < 3):
         # n_base < 3: Median aus 2 Werten = Mittel, nicht robust gegen ein verdecktes Bild -> protokollieren
         base_log.append(dict(tag=tag, base_paper=v0, base_robust=base, n_base=int(w.sum())))
-    # Hampel-Filter auf den Bildwerten (ledsa_h1_stage0.hampel), dann 1-s-Raster; NaN (gesperrt) bleibt in den
-    # Nachbarintervallen NaN
-    return np.interp(tg, t, s0.hampel(t, (k - base) * s0.widmann(ch)), left=np.nan, right=np.nan)
+    # Hampel-Filter auf den Bildwerten (ledsa_h1_stage0.hampel), dann 1-s-Raster (ledsa_h1_stage0.to_grid:
+    # Bildgruppen je Sekunde gemittelt); NaN (gesperrt) bleibt in den Nachbarintervallen NaN
+    return s0.to_grid(t, s0.hampel(t, (k - base) * s0.widmann(ch)))
 
 
 def window_mean(v, tg, t):
@@ -173,7 +173,7 @@ def plot():
     #   rooms F1-F3 at t = 200, 400, 600 and 800 s (time zero of the test; ignition 0.5-2.8 s later); n = number of
     #   tests with a LEDSA result in that room. Each line is the mean over the colour channels used for that room (up
     #   to three, main source per channel), averaged over +-10 s, Widmann-corrected to 638 nm (LEM wavelength);
-    #   the k axis starts at 0, so line values <= 0 (down to -0.004 1/m) lie on the axis. Solid: inversion of
+    #   the k axis starts at 0, so line values <= 0 (down to -0.005 1/m) lie on the axis. Solid: inversion of
     #   both cameras of the room, dashed: one camera. Markers: LEM (filled diamond) and SICK (open square, Widmann-corrected)
     #   at their heights, nearest sample without averaging, same colour as the test; drawn only for tests with a LEDSA
     #   result in that room (n) and where the instrument recorded data. The k axis range differs between the series.
