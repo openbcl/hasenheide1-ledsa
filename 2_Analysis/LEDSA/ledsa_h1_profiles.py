@@ -6,8 +6,9 @@ _extract_profile, _draw_vertical_profile), ueber ledsa_h1_stage0.py (paper_serie
   - je Lauf und Raum die Hauptinversion (Stapel stacked_<Raum> bei zwei Kameras, sonst die Einzelkamera; Raeume nach
     ledsa_h1_config.rooms, also ohne CAM_EXCLUDE), Groesse farbg_sum_col_val, Array i im Kanal i;
   - gesperrte (t, Schicht) der Maske (ledsa_h1_mask.py, SNR 3) vor der Nachbearbeitung NaN;
-  - 1-s-Raster, Nullung robust: Median der freien Rohwerte in [-5, +10] s statt Wert bei t = 0 (Abweichung vom
-    Paper, Begruendung in paper_series), Widmann-Faktor (638/lambda)^-1.0088 (628/521/468 nm), Hampel-Filter (51, k = 3);
+  - Nullung robust: Median der freien Rohwerte in [-5, +10] s statt Wert bei t = 0 (Abweichung vom Paper,
+    Begruendung in paper_series), Widmann-Faktor (638/lambda)^-1.0088 (628/521/468 nm), Hampel-Filter auf den
+    Bildwerten (+-25 s, k = 3; ledsa_h1_stage0.hampel), dann 1-s-Raster;
   - Profilzeiten 200, 400, 600, 800 s; LEDSA je Lauf als Mittel ueber +-10 s (CSV je Kanal); LEM/SICK (SICK: Spalte
     _corr) naechster Messwert, ohne Mittelung.
   - Figur (Abweichung vom Paper, festgelegt 2026-11-24): statt Mittel +- Standardabweichung ueber die Laeufe je
@@ -73,7 +74,9 @@ def paper_series(t, k, ch, tag, win=BASE_WIN_S):
     if win == BASE_WIN_S and (not np.isfinite(v0) or abs(v0 - base) > 0.01 or w.sum() < 3):
         # n_base < 3: Median aus 2 Werten = Mittel, nicht robust gegen ein verdecktes Bild -> protokollieren
         base_log.append(dict(tag=tag, base_paper=v0, base_robust=base, n_base=int(w.sum())))
-    return s0.outlier_filter((v - base) * s0.widmann(ch))
+    # Hampel-Filter auf den Bildwerten (ledsa_h1_stage0.hampel), dann 1-s-Raster; NaN (gesperrt) bleibt in den
+    # Nachbarintervallen NaN
+    return np.interp(tg, t, s0.hampel(t, (k - base) * s0.widmann(ch)), left=np.nan, right=np.nan)
 
 
 def window_mean(v, tg, t):

@@ -79,7 +79,7 @@ array *a* is used downstream, although LEDSA writes all nine channel × array co
 
 LED counts per strip are `N_EXPECTED` in `ledsa_h1_s1scan.py` and `n_leds` in `setup/ledsa_h1_strip_windows.csv`.
 Strip x/y and end heights: §3.3. Wavelengths used for the Widmann correction: 628 / 521 / 468 nm for channels
-0 / 1 / 2 (`LAM` in `ledsa_h1_stage0.py`; as set in the code, source not in this repository; §5 step 4).
+0 / 1 / 2 (`LAM` in `ledsa_h1_stage0.py`; as set in the code, source not in this repository; §5 step 3).
 
 ### 1.4 Not included
 
@@ -305,7 +305,7 @@ repository, and the chain scripts skip work whose marker exists (§7.2).
 
 `ledsa_h1_stage0.py` holds the shared post-processing functions (§5) and two comparisons. Its own
 `paper_series` is an earlier form of §5: it nulls at the gridded value at t = 0 (if that is not finite, at the mean
-of the first 10 grid values, −30…−21 s) instead of §5 step 3; Widmann correction and outlier filter are as in §5. It is
+of the first 10 grid values, −30…−21 s) instead of §5 step 2; Widmann correction and outlier filter are as in §5. It is
 used by the stage-0 tests and (through `room_series`) by `checks/check_pedestal_k.py` and `checks/check_j2.py`.
 `test1 <run> <room>` compares a new stack
 (`farbg_sum_col_val`, `sum_col_val`) with an earlier LEDSA 0.10.0 stack and the LEM. `test2 <run> <room> <folder>`
@@ -318,7 +318,7 @@ and `-as`. The full (unthinned) readout of the upper camera must already exist i
 `runs/_stage0_voll/<run>/<upper folder>`; how it was created is not documented in the repository. The outputs are `inventory/ledsa_h1_stage0_*.csv` (German column names: §6). They are records of the stage-0 tests:
 re-running `test1 Hep_160_S4_R1 F2` with the committed working folders (and the earlier stacks) gives slightly
 different values for the new stack (ratios to the LEM up to 0.006 higher, peak times up to 5 s apart; checked
-2026-11-26, with the filter of §5 step 5 used until 2026-11-27), so the committed table is not a reproduction target. Of the two committed
+2026-11-26, with the filter of §5 step 4 used until 2026-11-27), so the committed table is not a reproduction target. Of the two committed
 `test2` pairs, Hep_220_300_R3 F3 (stack C1 + J1, J1 thinned in `runs/`; `n_t` = 241 at the 5-s interval of the
 lower camera C1 over 0 < t < 1202 s) fits a thinning test. Hep_160_075_R6 F2 cannot be one: it is a BCL stack
 C2 + C1 with `num_skip_imgs` = 0 for both series, and `n_t` = 181 matches the unthinned 5-s interval over
@@ -477,10 +477,10 @@ effect is not estimated.
 
 | Quantity (mean of channels 0–2) | Fixed positions (main evaluation) | Tracked |
 |---|---|---|
-| Profile, median over layers of \|Δk\| at 200–1100 s | – | 0.0009–0.0029 1/m (0.8–1.2 %) |
-| Profile, largest \|Δk\| (bottom layer, z = 0.05 m, from 600 s; z = 0.15 m at 400 s) | – | up to 0.021 1/m (6–7 %) |
+| Profile, median over layers of \|Δk\| at 200–1100 s | – | 0.0009–0.0029 1/m (0.9–1.2 %) |
+| Profile, largest \|Δk\| (bottom layer, z = 0.05 m, from 400 s) | – | up to 0.027 1/m (6–12 %) |
 | LEM at 2.3 m (layer 22, centre 2.28 m): peak / ratio to LEM | 0.6438 / 0.9402 | 0.6426 / 0.9385 |
-| LEM at 2.3 m (layer 22, centre 2.28 m): plateau / ratio to LEM | 0.2442 / 0.8575 | 0.2408 / 0.8456 |
+| LEM at 2.3 m (layer 22, centre 2.28 m): plateau / ratio to LEM | 0.2442 / 0.8575 | 0.2410 / 0.8461 |
 
 The other untracked series were not tested; Hep_160_150_R2 J3 has the most survey images > 1 px among the
 untracked J3 series of the fine survey (7; Hep_220_300_R2 J3 has the largest single value, 8.1 px). The main
@@ -658,10 +658,10 @@ and (iv) exposure and camera movement are ruled out as causes. Evidence:
   two-camera room, lower minus upper single-camera inversion, median over time [300 s, ventilation − 20 s], then
   median over layers 3–22, after averaging the free channels first; "relative" = this median divided by the
   median k of the upper camera over the same layers and time window. Hep_220_300_R3 F2: +0.357 1/m. All 16 other checkable rooms:
-  |median| ≤ 0.043 1/m (≤ 12.3 % relative). Three rooms are not checkable: Hep_160_075_R1 F2 (no C1 mask rows in
+  |median| ≤ 0.044 1/m (≤ 11.0 % relative). Three rooms are not checkable: Hep_160_075_R1 F2 (no C1 mask rows in
   the main mask), and Hep_160_075_R2/R3 F1 (no channel free of saturation in both cameras).
-- C3 − J2 (median over layers 3–22, ±10 s) in 400–1200 s: +0.30…+0.47 1/m in R3, against −0.09…+0.02 (R1) and
-  −0.03…+0.17 (R2); per layer at 400/600/800 s: +0.18…+0.65, +0.21…+0.44, +0.25…+0.41 1/m (section A).
+- C3 − J2 (median over layers 3–22, ±10 s) in 400–1200 s: +0.30…+0.45 1/m in R3, against −0.09…+0.01 (R1) and
+  −0.03…+0.18 (R2); per layer at 400/600/800 s: +0.19…+0.62, +0.22…+0.44, +0.24…+0.42 1/m (section A).
 - Tracking of C3 in R3 (`runs/Hep_220_S1_R3/F2L_C3/analysis/tracking_log.csv`): within −60…1700 s (the window of
   section E), |`shift_row`| ≤ 1.51 px and |`shift_col`| ≤ 0.28 px, per component (LED pitch in the image 20 px).
   Outside that window: after 1700 s |`shift_row`| up to 1.56 px; the largest magnitude, 2.43 px (1.95 px row,
@@ -720,7 +720,7 @@ lower camera first):
 
 ## 5. Post-processing to the reported quantities
 
-All of this is in `ledsa_h1_stage0.py` (`grid`, `widmann`, `LAM`, `load_k`, `sigma_clip`, `smooth`, `metrics`,
+All of this is in `ledsa_h1_stage0.py` (`grid`, `widmann`, `LAM`, `load_k`, `hampel`, `smooth`, `metrics`,
 `apply_mask`, `mask_for`, `lem`, `vent`), `ledsa_h1_profiles.py` (`paper_series`, `window_mean`),
 `ledsa_h1_config.py` (`channel_source`: main source per room and channel) and `ledsa_h1_stage4.py` (`sources`:
 list of sources per room; mard). Only the main quantity `farbg_sum_col_val` of channel *a* /
@@ -728,34 +728,50 @@ array *a* is used. Steps for one layer series k(t) of one source and channel:
 
 1. **Mask:** cells blocked in the SNR-3 mask of that source are set to NaN before anything else. Mask times are
    matched to k times within 0.01 s. The code aborts if a blocked cell or a k time cannot be matched.
-2. **1-s grid:** linear interpolation onto t = −30 … 1700 s in 1 s steps (`np.interp`; NaN outside the series; a
-   NaN sample makes the adjacent intervals NaN).
-3. **Nulling (deviation from a plain t = 0 nulling):** the baseline is the median of the unmasked *raw* values (not
-   the gridded ones) with −5 s ≤ t ≤ +10 s (`BASE_WIN_S`), subtracted from the gridded series. It aborts with fewer
-   than 2 values in the window. Reason (docstring): in F1 the person igniting the fire covers the lower LEDs of J3
-   in the image at t ≈ 0; nulling at the single value at t = 0 would shift the whole series. The side variant uses
-   30–45 s. With images every 4–5 s the window holds 3–5 raw values; in 38 of the 2575 layer series of the profiles
-   it holds only 2, so the median is their mean and not robust (37 in Hep_160_075_R3 F2, 1 in Hep_160_150_R2 F1;
-   computed from the committed k files and masks).
-4. **Widmann correction to 638 nm:** multiply by (638/λ)^(−1.0088), λ = 628 / 521 / 468 nm for channel 0 / 1 / 2,
+2. **Nulling (deviation from a plain t = 0 nulling):** the baseline is the median of the unmasked raw values with
+   −5 s ≤ t ≤ +10 s (`BASE_WIN_S`), subtracted from the series. It aborts with fewer than 2 values in the window.
+   Reason (docstring): in F1 the person igniting the fire covers the lower LEDs of J3 in the image at t ≈ 0;
+   nulling at the single value at t = 0 would shift the whole series. The side variant uses 30–45 s. With images
+   every 4–5 s the window holds 3–5 raw values; in 38 of the 2500 layer series of the profiles it holds only 2, so
+   the median is their mean and not robust (37 in Hep_160_075_R3 F2, 1 in Hep_160_150_R2 F1; computed from the
+   committed k files and masks).
+3. **Widmann correction to 638 nm:** multiply by (638/λ)^(−1.0088), λ = 628 / 521 / 468 nm for channel 0 / 1 / 2,
    i.e. by K_m(0.638 µm)/K_m(λ) with the Widmann correlation K_m = 4.8081·λ^(−1.0088), λ in µm (Widmann, J.F., 2003,
    Combustion Science and Technology 175(12), 2299–2308, doi:10.1080/714923279). 638 nm is the LEM wavelength (as
    stated in the companion article), so the corrected LEDSA values are comparable with the LEM. The LED wavelengths
    628 / 521 / 468 nm are as set in the code (`LAM` in `ledsa_h1_stage0.py`); their source is not in this repository.
-5. **Outlier filter (Hampel):** running median m over 51 samples (centred, at least 3) and running median of
-   |k − m| over the same window (MAD). Values with |k − m| > 3 × 1.4826 × MAD are replaced by m; all other values
-   are kept (`outlier_filter` in `ledsa_h1_stage0.py`). It replaces 6 % of the finite 1-s values per layer series in
-   the median (5–95 % range 3–11 %, computed as for step 3), mostly by small amounts.
+4. **Outlier filter (Hampel), on the image values:** for every finite value k_i of the series (one value per
+   image), the window W_i holds the finite values with |t_j − t_i| ≤ 25 s (k_i included). With at least 3 values,
+   m_i = median(W_i) and S_i = 1.4826 × median(|k_j − m_i|, j ∈ W_i) (median absolute deviation from the window
+   median, scaled). Values with |k_i − m_i| > 3 S_i are replaced by m_i; all other values are kept; NaN stay NaN
+   (`hampel` in `ledsa_h1_stage0.py`). Because steps 2 and 3 only shift and scale the series, the result does not
+   depend on whether the filter comes before or after them. At 3.45–5 s between images a window holds about 11
+   values. The filter replaces 5.1 % of the finite image values per layer series in the median (5–95 % range
+   1.5–11.3 %, computed as for step 2).
+   *Change of 2026-12-04:* until then the filter acted on the values interpolated onto the 1-s grid (step 5
+   before step 4), over 51 grid values, and took as MAD the running median of |k_j − m_j| (each value against its
+   own window median, not against m_i). On the grid, a single deviating image becomes a triangle of ±1 image
+   interval, of which only the part near the tip may exceed the threshold (the flanks stay), and the window held
+   11–15 images but 51 dependent values. That filter replaced 6.3 % of the finite 1-s values (5–95 % range
+   2.7–11.0 %) and also flattened short peaks spanning several images (e.g. Hep_160_075_R7 F2, C2 at 2.3 m, around
+   430 s). On the author's decision for the LEDSA article the filter now acts on the image values
+   in the textbook form above. Effect on the stage-4 comparison (`main`, mean of channels, 48 cases): median peak
+   ratio 0.9559 → 0.9549, plateau ratio 0.9275 → 0.9286, mard 0.1274 → 0.1274; largest change of a case 4.4 %
+   (peak), 2.0 % (plateau), 3.1 % (mard).
    *Change of 2026-11-27:* until then this step was a "sigma clip" with threshold 0.5·s (s = running standard
    deviation of the residual over 51 samples). It replaced about half of the values (median 52 %, 5–95 % range
    42–58 %), i.e. it acted as a running 51-s median smoother, and damped the LEM peaks by about 3 % in the median
    (up to 18 %). It was replaced by the Hampel filter on the author's decision for the LEDSA article, after a
-   comparison of variants (no filter, Hampel filter with ±10 s and ±5 s means). All outputs of this repository that
-   depend on the step were regenerated except the comparisons with earlier evaluations (§6.4), whose inputs are not
-   in the repository.
+   comparison of variants (no filter, Hampel filter with ±10 s and ±5 s means). After both changes, all outputs of
+   this repository that depend on the step were regenerated except the comparisons with earlier evaluations
+   (§6.4), whose inputs are not in the repository, and the stage-0 test tables (§4.1).
+5. **1-s grid:** linear interpolation of the filtered values onto t = −30 … 1700 s in 1 s steps (`np.interp`; NaN
+   outside the series; a NaN value makes the adjacent intervals NaN).
 
-The **LEM** series is interpolated to the same grid and filtered the same way (no nulling, no Widmann
-correction).
+The **LEM** series is filtered the same way on its own samples (one per second, at whole seconds; window ±25 s,
+i.e. 51 samples) and then put on the same grid, which for these samples changes nothing (no nulling, no Widmann
+correction). The filter replaces 0.6 % of its finite samples per series in the median (5–95 % range 0.2–2.0 %,
+54 LEM series with at least 100 values; with the filter used until 2026-12-04: 5.7 %, 3.0–8.0 %).
 
 **Profiles** (`ledsa_h1_profiles.py csv` → `inventory/ledsa_h1_profiles.csv`): for the main source (§4.7) of every room and channel, every layer,
 the mean of the finite processed values within ±10 s of t = 200, 400, 600, 800 s after time zero. The script aborts
@@ -823,7 +839,7 @@ evaluation and `prior0100 …` / `0.10.0 sum (prior0100)` the earlier 0.10.0 sta
 | `ledsa_h1_saturation.csv` | `ledsa_h1_stage4.py sat` | per series × channel: `n_led, max_value, median_max, sat_frac_pct` (168 rows) |
 | `ledsa_h1_read_noise.csv` | `ledsa_h1_noise.py` | `sigma_sum` per run, camera, channel (§4.4) |
 | `ledsa_h1_pedestal_check.csv` | `ledsa_h1_mask.py pedestal` | far-field pedestal / box sum in the reference images (median, p95, % of the LED values in the reference images > 1 %). `ohne_sockel_pct` counts non-finite ratios; with LEDSA 0.13.0 an LED without far field has pedestal 0, so the column cannot detect a missing band (all 168 values 0.0, §4.4) |
-| `ledsa_h1_pedestal_k_effect.csv` | `checks/check_pedestal_k.py` | per single-camera inversion of the cameras used in the main evaluation (not the excluded C3 of Hep_220_300_R3 and C1 of Hep_160_075_R1; 76 rows) and LEM height (2.3 m where the room has no LEM): peak and plateau (§5 definitions) of the mean of the three channels, `farbg_sum_col_val` vs `sum_col_val`; without mask and without the saturation exclusion, and nulled at t = 0 instead of §5 step 3 (`ledsa_h1_stage0.room_series`/`paper_series`); `ped_med_pct` = median over the three arrays and `ped_red_pct` = value of array 0 (red) of
+| `ledsa_h1_pedestal_k_effect.csv` | `checks/check_pedestal_k.py` | per single-camera inversion of the cameras used in the main evaluation (not the excluded C3 of Hep_220_300_R3 and C1 of Hep_160_075_R1; 76 rows) and LEM height (2.3 m where the room has no LEM): peak and plateau (§5 definitions) of the mean of the three channels, `farbg_sum_col_val` vs `sum_col_val`; without mask and without the saturation exclusion, and nulled at t = 0 instead of §5 step 2 (`ledsa_h1_stage0.room_series`/`paper_series`); `ped_med_pct` = median over the three arrays and `ped_red_pct` = value of array 0 (red) of
 `ped_frac_median_pct` in `ledsa_h1_pedestal_check.csv`; `peak_ratio`/`plat_ratio` = farbg / sum here (in
 `ledsa_h1_stage4_lem.csv` they are LEDSA / LEM) |
 | `ledsa_h1_drift.csv`, `_drift_summary.csv` | `ledsa_h1_drift.py` | coarse camera-movement survey (§4.3) |
@@ -902,7 +918,7 @@ anchor correction, NaN = not applied, `frac_refined` = fraction of refined LEDs)
 ### 6.4 Comparisons with earlier evaluations (documentation only)
 
 *Note (2026-11-27):* the outputs of this section (`inventory/ledsa_h1_compare_prior_*.csv`,
-`inventory/decompose_prior0100.csv`) were computed with the filter of §5 step 5 used until 2026-11-27 (on both
+`inventory/decompose_prior0100.csv`) were computed with the filter of §5 step 4 used until 2026-11-27 (on both
 sides of each comparison). They were not regenerated after the change to the Hampel filter, because the
 earlier evaluations they read are not in the repository; their numbers below are as computed then.
 
@@ -939,9 +955,10 @@ are not available; not verified). Both scripts need the earlier evaluations, whi
 - **Which values:** for a like-for-like LEDSA comparison, the raw k files of §6.3 (per camera or stack;
   `farbg_sum_col_val` or `sum_col_val`; channel *a* with array *a*). For the post-processed values, see
   `inventory/ledsa_h1_profiles.csv` or `inventory/ledsa_h1_stage4_lem.csv`. To recompute them from the raw k files,
-  apply all steps of §5 in order: SNR-3 mask; 1-s grid −30…1700 s; nulling by the median of the unmasked *raw*
-  values in −5…+10 s (not the value at t = 0; 30–45 s for the side variant); Widmann factor to 638 nm; Hampel filter
-  (running median over 51 samples; values more than 3 scaled MAD from it replaced by the median);
+  apply all steps of §5 in order: SNR-3 mask; nulling by the median of the unmasked raw values in −5…+10 s (not
+  the value at t = 0; 30–45 s for the side variant); Widmann factor to 638 nm; Hampel filter on the image values
+  (window ±25 s around each image; values more than 3 scaled MAD from the window median replaced by it, MAD taken
+  about the window median); linear interpolation onto the 1-s grid −30…1700 s;
   then the ±10 s mean of finite values (profiles) or the running ±10 s mean and metrics (stage 4). Main source per
   channel and saturation exclusion: §4.5, §4.7.
 - **Time:** `Experiment_Time` = EXIF time − time zero (full minute, `runs.csv` `t0_local`). Ignition is at
@@ -1094,11 +1111,12 @@ the chain rewrites them (§8.9). Points to watch:
 3. **Camera clocks** were synchronised on the first day of the test campaign, but their drift over the following
    days was not measured (§3.2). LEDSA and LEM share the same nominal zero; a residual offset of a few seconds per
    camera cannot be excluded from the images.
-4. **Nulling** uses the median of unmasked raw values in −5…+10 s instead of the value at t = 0 (§5 step 3). In 38
+4. **Nulling** uses the median of unmasked raw values in −5…+10 s instead of the value at t = 0 (§5 step 2). In 38
    layer series (37 of them in Hep_160_075_R3 F2) only 2 raw values are in the window, so the baseline is their mean.
 5. **Profile points vs. stage 4:** profile LEM/SICK points are nearest samples, LEDSA profile values are ±10 s means.
-   Stage 4 averages both. The outlier filter (§5 step 5) acts on 1 Hz LEM samples and on LEDSA values interpolated
-   from 4–5 s images, so it does not act identically on both; it changes few values.
+   Stage 4 averages both. The outlier filter (§5 step 4) acts on the samples of each instrument with the same
+   ±25 s window, i.e. on about 51 LEM samples but only about 11 LEDSA image values; it replaces 0.6 % of the LEM
+   samples and 5.1 % of the LEDSA image values (medians per series).
 6. **LEDSA `-coord` heights** are affine (no perspective) and are replaced by `ledsa_h1_ledz.py` (§3.3).
    The committed `config.ini` files (`led_array_edge_coordinates`) still hold the Jülich bottom 0.100 m; a re-run
    writes 0.1517 m (`ledsa_h1_config.set_edges` reads `setup/ledsa_h1_led_strips.csv`). Only `-coord` reads this,
@@ -1142,8 +1160,8 @@ the chain rewrites them (§8.9). Points to watch:
     against the LEM; needs the per-image readout); its output is not in the repository. The camera was kept (decided
     on 2026-11-24 after these three checks; result not verified). From the committed data, the LEM comparison in
     `inventory/ledsa_h1_stage4_lem.csv` (F2, mean of channels, peak / plateau ratio, mard) gives at 1.5 m J2 alone
-    0.977 / 0.966 / 0.103, C3 alone 0.970 / 0.832 / 0.161, stack 0.963 / 0.906 / 0.101, and at 2.3 m J2 1.051 /
-    0.871 / 0.073, C3 1.001 / 0.889 / 0.150, stack 1.030 / 0.865 / 0.072.
+    0.977 / 0.965 / 0.104, C3 alone 0.970 / 0.831 / 0.163, stack 0.974 / 0.905 / 0.102, and at 2.3 m J2 1.052 /
+    0.870 / 0.074, C3 0.994 / 0.889 / 0.149, stack 1.030 / 0.864 / 0.072.
 17. **Hep_160_150_R2 J1 array 0** has 143 instead of 144 LEDs (one not matched by `-s2`).
 18. **`2_Analysis/LEDSA/LEDSA_README.md`** is an older description (cameras at x = 0, strips 0–2.5 m) and is not
     used by this pipeline. The same holds for the handed-over templates in `photo_handover/configs/` (start values,
@@ -1176,8 +1194,8 @@ the chain rewrites them (§8.9). Points to watch:
     (1.7 px), and series with single images up to 6.3 px (C1 in Hep_160_150_R2/R3). The effect on k of not tracking
     them itself is not measured. A sensitivity test for one series (J3 of Hep_160_150_R2, §4.3; LED boxes re-placed
     by up to about 2.5 px, the tracking agrees with the fine survey only after about 1000 s, shifts of 6–8 px not
-    covered) gave: profiles about 1 % in the median over the layers, up to 5–7 % in the bottom layer;
-    LEM-height plateau −1.4 %, peak −0.1 %. Where tracking was compared with fixed positions in stage 0 (C1 Hep_160_075_R6, 3.9 px), it changed k by 2–6 % (§4.3).
+    covered) gave: profiles about 1 % in the median over the layers, up to 6–12 % in the bottom layer;
+    LEM-height plateau −1.3 %, peak −0.2 %. Where tracking was compared with fixed positions in stage 0 (C1 Hep_160_075_R6, 3.9 px), it changed k by 2–6 % (§4.3).
 20. **Reference images after ignition** (§4.4). In 41 of the 56 inverted series the last reference image is after
     t = 0, up to +20.0 s in the main evaluation (+40.5 s in the side variant). Hep_160_075_R4 F3 is the opposite
     case: a low LEM reading from 3 s ends the window at −17 s (C3 reference images −66.1…−21.0 s). The effect of smoke
@@ -1230,7 +1248,7 @@ follows its chain (§4, §5) except where stated. Code comments are in German, a
   rays (variants U_B = 0.1 and 0.3 in `mask.csv.gz`). No N1 series has saturated LEDs (`setup/la_saturation.csv`).
 - **Nulling** (`code/la_post.py`): the median over the time span of the reference images instead of [−5, +10] s,
   because in Hep_220_300_R1 a person occluded part of LED 2 from −24 to +1 s (raw k ≈ 0.5 m⁻¹ on 0.6–1.1 m); the
-  rest of the post-processing is that of §5 (1-s grid, Widmann factor for green, Hampel filter).
+  rest of the post-processing is that of §5 (Widmann factor for green, Hampel filter on the image values, 1-s grid).
 - **Dense smoke:** in Hep_220_300, LED 2 is masked from about 130 s on and LED 4 from about 200 to 500 s.
 
 ### 9.3 Camera movement
@@ -1284,8 +1302,8 @@ F3 profiles, bracketed by the smaller and the larger of the two. LED 2 needs an 
 and R4 do not have. Results (`out/la_closure.csv`, `out/la_closure_summary.csv`, figure `out/la_closure.pdf`;
 LED-time samples with a predicted τ ≥ 0.1): where the predicted τ is at least 1, measured over predicted is 1.03 in
 the median (interquartile range 0.94–1.14) and within ±30 % in 93 % of the samples (both strips, 7 tests); for
-smaller τ, on rays near the layer interface at 200–400 s, N1 reads more than predicted (median 1.28 for LED 4,
-1.54 for LED 2). Where τ ≥ 1 the corridor bracket spans 9 % of the prediction (median).
+smaller τ, on rays near the layer interface at 200–400 s, N1 reads more than predicted (median 1.27 for LED 4,
+1.67 for LED 2). Where τ ≥ 1 the corridor bracket spans 9 % of the prediction (median).
 
 ### 9.6 Files and reproduction
 
