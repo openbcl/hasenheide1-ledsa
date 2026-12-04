@@ -106,8 +106,9 @@ if VARIANT and VARIANT not in VARIANT_INCLUDE:
 # 0,54-0,59 gegen rot 0,77-0,85). Hauptquelle je Raum (festgelegt 2026-12-03, vorher je Kanal): hat ein Raum zwei
 # Kameras und ist mindestens ein Kanal in beiden frei, nimmt die Hauptquelle nur die gestapelten Kanaele; ein Kanal,
 # in dem eine der beiden Kameras gesaettigt ist, entfaellt (vorher: Einzelinversion der anderen Kamera, Quelle
-# "gemischt"). Grund: im Zwilling ist der reine Stapel genauer als die Mischung (explorativer Vergleich 2026-12-03:
-# NRMSE-Median 5,8 % gegen 6,5 %, die Mischung schlechter in allen 9 Faellen). Raeume mit einer nutzbaren Kamera:
+# "gemischt"). Grund: im Zwilling des LEDSA-Artikels ist der reine Stapel genauer als die Mischung (NRMSE-Median
+# 5,8 % gegen 6,5 %, die Mischung schlechter in allen 9 Faellen; Skript twin_mixed_source_h1.py im Analysecode des
+# Artikels, nicht in diesem Repo). Raeume mit einer nutzbaren Kamera:
 # Einzelinversion je freiem Kanal.
 SAT_MAX_PCT = 5.0
 

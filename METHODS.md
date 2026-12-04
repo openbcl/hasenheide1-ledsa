@@ -692,8 +692,9 @@ not used in the profiles.
 excluded, channel not saturated), the stack. A room with two cameras in which at least one channel is free in both
 uses only its stacked channels: a channel saturated in one of the two cameras is dropped, not taken from the other
 camera alone (fixed 2026-12-03; before, such a channel came from the single camera and the room was "mixed by
-channel"; on the synthetic twin the stack of two strips is more accurate than two stacked strips plus a single-camera
-strip, median NRMSE 5.8 % against 6.5 %, and in all nine series × room cases). If no channel is free in both cameras,
+channel"; on the synthetic twin of the LEDSA article the stack of two strips is more accurate than two stacked strips
+plus a single-camera strip, median NRMSE 5.8 % against 6.5 %, and in all nine series × room cases; script
+`twin_mixed_source_h1.py` of the article's own analysis code, not in this repository). If no channel is free in both cameras,
 each channel comes from the camera that is free in it; if none is, the channel is dropped. Rooms with one camera use
 that camera. Result (column `cams` of `inventory/ledsa_h1_profiles.csv`; "+" = stack,
 lower camera first):
